@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "note": "通用動作對照：交辦單只寫左邊的通用動作；各家 AI 照自己那一欄做。表裡沒有的動作，先加進表再寫。<py> 是本機 Python 的完整路徑。",
   "actions": {
     "讀全文": {"claude-code": "Read 工具", "codex": "Get-Content -Encoding utf8 -Raw <路徑>", "other": "使用者提供的讀檔方式"},
