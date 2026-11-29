@@ -1,8 +1,8 @@
-"""brief_lint.py (ai-collab 0.2.0): 只讀掃一份交辦單的寫法，不叫 AI。結果只是提醒，不算 Pro 放行，也不保證理解一致。
+"""brief_lint.py (ai-collab 0.2.1): 只讀掃一份交辦單的寫法，不叫 AI。結果只是提醒，不算 Pro 放行，也不保證理解一致。
 python -B brief_lint.py <交辦單>
 掃的五件事：
  1. 出現某家 AI 的工具名稱（references/actions.json 的 tool_names），寫成指令（「用 X」「X 工具」「以 X 讀／寫」）
- 2. 提到檔案路徑，同一行沒有附 SHA256（64 個十六進位字，或至少 8 個十六進位字的開頭）
+ 2. 提到檔案路徑，同一行沒有附 SHA256（64 個十六進位字，或至少 8 個十六進位字的開頭）；同一行寫了「新檔」的不算（要新寫的檔還不存在，算不出指紋）
  3. 引用使用者原話（「使用者…說／回／原話」或「…」裡的話標成使用者的），同一行沒有行號或 uuid
  4. 出現詞典 references/terms.json 標為禁用的寫法
  5. 缺少「必讀」或「收到確認」那一段（## 標題）
@@ -53,7 +53,7 @@ def main(argv):
         for t in tools:
             if re.search(r'(用\s*' + re.escape(t) + r'(?![A-Za-z])|(?<![A-Za-z])' + re.escape(t) + r'\s*工具|以\s*' + re.escape(t) + r'(?![A-Za-z]))', l):
                 add(1, i, f'寫了工具名稱「{t}」，改寫成 actions.json 的通用動作')
-        if PATH.search(l) and not HASH.search(l):
+        if PATH.search(l) and not HASH.search(l) and '新檔' not in l:
             add(2, i, '提到檔案路徑，這一行沒有附 SHA256')
         if QUOTE_USER.search(l) and not WHERE.search(l):
             add(3, i, '引用使用者的話，這一行沒有行號或 uuid')
@@ -66,7 +66,7 @@ def main(argv):
     for need in ('必讀', '收到確認'):
         if not any(need in h for h in heads):
             add(5, 0, f'缺少「## {need}」那一段')
-    print(json.dumps({'ok': not warn, 'file': argv[1], 'version': '0.2.0', 'warnings': warn,
+    print(json.dumps({'ok': not warn, 'file': argv[1], 'version': '0.2.1', 'warnings': warn,
                       'note': '只是寫法提醒，不算 Pro 放行，也不保證理解一致'}, ensure_ascii=False))
     return 0 if not warn else 1
 
